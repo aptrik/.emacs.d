@@ -1533,6 +1533,21 @@ Default indentation LEVEL is 2."
         vc-make-backup-files   nil
         vc-dired-terse-display nil
         vc-dired-recurse       nil)
+
+  (defun my/vc-git-log-patch ()
+    "Show `git log -p` for the current file in a diff-mode buffer."
+    (interactive)
+    (let* ((file (or (buffer-file-name)
+                     (user-error "Current buffer is not visiting a file")))
+           (buf (get-buffer-create (format "*git-log-p: %s*" (file-name-nondirectory file)))))
+      (vc-git-command buf 'async (list file) "log" "-p" "--follow")
+      (with-current-buffer buf
+        (diff-mode)
+        (read-only-mode 1))
+      (pop-to-buffer buf)))
+
+  (global-set-key (kbd "C-x v p") #'my/vc-git-log-patch)
+
   (fullframe vc-dir quit-window))
 
 
